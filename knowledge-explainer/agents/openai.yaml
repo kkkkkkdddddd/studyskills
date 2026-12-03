@@ -1,0 +1,5 @@
+interface:
+  display_name: "Knowledge Explainer"
+  short_description: "Explain concepts, exercises, and papers in Chinese"
+policy:
+  allow_implicit_invocation: false

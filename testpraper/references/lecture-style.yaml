@@ -1,0 +1,23 @@
+papersize: a4
+fontsize: 12pt
+geometry: margin=2.15cm
+mainfont: Times New Roman
+CJKmainfont: FangSong
+CJKoptions:
+  - AutoFakeBold=2
+colorlinks: true
+linkcolor: black
+urlcolor: black
+toc-title: 目录
+header-includes:
+  - |
+    ```{=latex}
+    \usepackage{titlesec}
+    \usepackage{titling}
+    \setCJKfamilyfont{lectureheading}[BoldFont=SimHei]{SimHei}
+    \titleformat{\section}{\normalfont\bfseries\CJKfamily{lectureheading}\fontsize{15pt}{20pt}\selectfont}{}{0pt}{}
+    \titleformat{\subsection}{\normalfont\bfseries\CJKfamily{lectureheading}\fontsize{14pt}{18pt}\selectfont}{}{0pt}{}
+    \titleformat{\subsubsection}{\normalfont\bfseries\CJKfamily{lectureheading}\fontsize{12pt}{16pt}\selectfont}{}{0pt}{}
+    \pretitle{\begin{center}\normalfont\bfseries\CJKfamily{lectureheading}\fontsize{15pt}{20pt}\selectfont}
+    \posttitle{\par\end{center}}
+    ```

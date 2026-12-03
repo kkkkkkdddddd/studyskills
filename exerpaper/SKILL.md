@@ -1,133 +1,38 @@
 ---
 name: exerpaper
-description: An intelligent tool for generating styled academic exercise solutions and knowledge summaries (PDFs) from PDF/PPTX problem sets. It solves problems step-by-step and formats them into a highly structured, professional solution manual style with knowledge point summaries for each question and a global summary at the end. Trigger this when the user mentions exerpaper, or asks to generate detailed solutions with summaries for a set of problems.
+description: Explain exercise sets in Chinese with original questions and translations, practice, and exam review. Deliver a Markdown manuscript and its PDF. Add a standalone full-credit solution only on explicit request.
 ---
 
-# exerpaper: Academic Exercise Solutions & Summary Generator
+# Exerpaper
 
-This skill processes problem set files (like PDFs) into a professional, LaTeX-styled PDF solution manual. It provides detailed mathematical solutions, extracts key knowledge points per question, and concludes with a global topic summary.
+## Questions
 
-## Layout Principle
+Keep the original numbering, data, conditions, and required figures or tables. Place the translation immediately after the source question. Translate English questions into Chinese and Chinese questions into English. Check ambiguous formulas, figures, or conditions against the source.
 
-**Each sub-question's original text appears in a green box immediately above its solution**, rather than grouping all sub-questions together at the front of the main question section. This makes it easy to read the original problem and its solution side by side without scrolling back.
+By default, include the question, detailed explanation and practice, and a knowledge summary for each main question. The main agent handles this directly. **Read the [full-credit solution reference](references/standard-solution.md) only when the user explicitly requests a full-credit solution (满分解答).** Insert that module between the question and detailed explanation when both are requested. For an all-Chinese document, retain each question and its translation, then use Chinese throughout the remaining content.
 
-Structure for each main question:
-```
-\section*{Question X: Title}
-[Brief background / data summary]
-  └─ \subsection*{(a) ...}
-       └─ green qbox with original (a) text
-       └─ detailed solution for (a)
-  └─ \subsection*{(b) ...}
-       └─ green qbox with original (b) text
-       └─ detailed solution for (b)
-  └─ ...
-  └─ blue knowledgebox with QX 知识点总结
-```
+## Detailed explanation and practice
 
-## Execution Workflow
+Read the [shared explanation rules](../knowledge-explainer/references/explanation-style.md). Start with the conditions and goal of the original question, explain every subquestion in full, and derive intermediate results before discussing them. A reader given only the question and the walkthrough should be able to follow the reasoning to the answer, including any prerequisites needed for this problem.
 
-When the user triggers this skill, follow these specific steps:
+When an example of explanatory style would help, consult the [sample walkthrough](references/sample-walkthrough.md). Check answers and course conventions against the current question and source materials.
 
-### Step 1: Problem Extraction
-1. **First, use the `/pdf-converter` skill** to convert the PDF/PPTX exercise file into a Markdown (`.md`) file.
-2. **Then read the extracted `.md` file** to understand the full problem set before solving.
+Use Mermaid for flowcharts, branching diagrams, and relationships when they make the walkthrough clearer. Include diagrams required by the question. Put each figure next to the relevant reasoning and guide the reader through it.
 
-### Step 2: Problem Solving & Synthesis
-Read the extracted problems. Act as a professional tutor writing a detailed solution manual.
-- **Detailed Solutions**: Solve each sub-problem step-by-step, showing all calculations, formulas, and logical reasoning. Use standard LaTeX math formatting.
-- **Knowledge Point Summary**: After each main question's all sub-solutions, provide a summary of the concepts and techniques used. Wrap in a Knowledge Box (`\begin{knowledgebox}[Qx 知识点总结] ... \end{knowledgebox}`).
-- **Global Summary**: At the end of the document, wrap a comprehensive summary in a Summary Box (`\begin{summarybox}[总总结 (Global Summary)] ... \end{summarybox}`).
+For a complete exercise manual, give three to five single-answer practice questions per main question. Cover basic understanding and application to changed conditions. Put the answer key and brief explanations after each full set.
 
-### Step 3: Construction using the Target Template
-Generate a LaTeX file embedding the synthesized content within this strict LaTeX preamble structure:
+## Knowledge summaries and exam quick reference
 
-```latex
-\documentclass[11pt,a4paper]{article}
-\usepackage[UTF8]{ctex}
-\usepackage{amsmath, amssymb}
-\usepackage[dvipsnames]{xcolor}
-\usepackage[most]{tcolorbox}
-\usepackage{geometry}
-\geometry{a4paper, margin=2.5cm}
-\usepackage{titlesec}
-\usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue]{hyperref}
-\usepackage{booktabs}
-\usepackage{enumitem}
+End each question with separate entries for the concepts, formulas, theorems, and conclusions it uses. Give relevant symbols and conditions for formulas, and hypotheses and conclusions for theorems.
 
-% Colors
-\definecolor{knowledgeBlue}{RGB}{235, 245, 255}
-\definecolor{knowledgeBorder}{RGB}{41, 128, 185}
-\definecolor{summaryOrange}{RGB}{255, 245, 235}
-\definecolor{summaryBorder}{RGB}{230, 126, 34}
-\definecolor{questionGreen}{RGB}{235, 255, 240}
-\definecolor{questionBorder}{RGB}{39, 174, 96}
+At the end, consolidate the concepts, formulas, theorems, and conclusions from the full set, merging duplicates and citing the question numbers. Give an exam quick reference that links the information supplied by a question to a suitable formula or method and the first step to write.
 
-% Question Box — for sub-question original text
-\newtcolorbox{qbox}[1][]{
-    enhanced, colback=questionGreen, colframe=questionBorder,
-    fonttitle=\bfseries\sffamily, title=#1, boxrule=0.8pt, arc=3pt,
-    left=8pt, right=8pt, top=5pt, bottom=5pt, boxsep=2pt
-}
+## Verify and deliver
 
-% Knowledge Box
-\newtcolorbox{knowledgebox}[1][]{
-    enhanced, colback=knowledgeBlue, colframe=knowledgeBorder,
-    fonttitle=\bfseries\sffamily, title=#1, boxrule=1.2pt, arc=4pt,
-    left=10pt, right=10pt, top=8pt, bottom=8pt
-}
+Review each question with its walkthrough. Identify the essential terms in the original question and verify that they are explained in the walkthrough before they are used in the reasoning. Check coverage of every subquestion, the derivations, and all diagrams. Each practice question must have exactly one correct option. If a full-credit solution was explicitly requested and included, check that it can be graded independently.
 
-% Summary Box
-\newtcolorbox{summarybox}[1][]{
-    enhanced, colback=summaryOrange, colframe=summaryBorder,
-    fonttitle=\bfseries\sffamily, title=#1, boxrule=1.2pt, arc=4pt,
-    left=10pt, right=10pt, top=8pt, bottom=8pt
-}
+Keep the original number in each main question heading, including gaps when only selected questions are covered. Number sections and subheadings under each question hierarchically, such as 5.1 and 5.3.1. Keep original subquestion labels such as (a) alongside those numbers. Add a linked table of contents that lists the main questions, their sections, and the final review with the same titles and numbers. Generate a single PDF table of contents with page numbers and verify its entries after export.
 
-\titleformat{\section}{\Large\bfseries\sffamily}{\thesection}{1em}{}
-\titleformat{\subsection}{\large\bfseries\sffamily}{\thesubsection}{1em}{}
+Write the manuscript in Markdown and export the PDF from that same manuscript. Use A4 and black text on white. Set Chinese body text in FangSong (仿宋), 12 pt (小四). Set Chinese headings in SimHei (黑体) at 15 pt (小三), 14 pt (四号), and 12 pt (小四) for levels 1, 2, and 3 respectively. Use Times New Roman for Latin text. Verify the fonts and sizes after export. Keep Mermaid source in the Markdown and render the diagrams in the PDF. Check rendered formulas, figures, tables, and page breaks. Deliver the `.md` and `.pdf` and remove only this task's intermediate files after verification.
 
-\title{\vspace{-1.5cm}\Huge{\textbf{习题详细解答与总结}}\\\vspace{0.8cm}\large{Problem Solutions \& Knowledge Summaries}}
-\author{}
-\date{}
-
-\begin{document}
-\maketitle
-\centerline{\rule{0.8\textwidth}{0.5pt}}
-\vspace{0.5cm}
-
-% --- CONTENT STRUCTURE ---
-% \section*{Question X: Title}
-% Brief background / data summary
-%
-% \subsection*{(a) Sub-title [marks]}
-% \begin{qbox}[(a) Original Question]
-% Original English text of sub-question (a)
-% \end{qbox}
-% Detailed solution in Chinese with English terminology
-%
-% \subsection*{(b) Sub-title [marks]}
-% \begin{qbox}[(b) Original Question]
-% Original English text of sub-question (b)
-% \end{qbox}
-% Detailed solution...
-%
-% \begin{knowledgebox}[QX 知识点总结]
-% Key concepts and techniques summary
-% \end{knowledgebox}
-%
-% ...repeat for all questions...
-%
-% \begin{summarybox}[总总结 (Global Summary)]
-% Comprehensive cross-question summary
-% \end{summarybox}
-
-\end{document}
-```
-
-### Step 4: Write and Compile
-1. Use `write_to_file` to output the final `.tex` file to the same directory as the input.
-2. Compile with: `xelatex -interaction=nonstopmode filename.tex` (run twice for references).
-3. If the PDF is locked by a viewer, use `-jobname=filename_v2` as fallback.
-4. **Cleanup**: Delete all auxiliary files (`.aux`, `.log`, `.out`, `.tex`, `.toc`, etc.), keeping only the `.md` and `.pdf` files.
-5. Notify the user the PDF is ready with the file path.
+For PDF contents and Mermaid rendering, see the [Markdown export reference](../testpraper/references/markdown-pdf.md).

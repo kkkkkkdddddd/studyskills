@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test Paper"
+policy:
+  allow_implicit_invocation: false
